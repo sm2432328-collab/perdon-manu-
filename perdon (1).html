@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para Manu 💘</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#4a3b2a;--paper:#fbf2d9;--red:#c0463f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Patrick Hand","Comic Sans MS",cursive;color:var(--ink);font-size:1.35rem;overflow:hidden;background:linear-gradient(#3a2a3f,#c0644a 85%,#f08a24)}
+canvas{position:fixed;inset:0;pointer-events:none}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;text-align:center}
+#ace{width:clamp(120px,32vw,190px);animation:bob 1.4s ease-in-out infinite alternate;transition:transform .3s}
+@keyframes bob{to{transform:translateY(-10px) rotate(2deg)}}
+.card{background:var(--paper);border:4px solid var(--ink);border-radius:8px;padding:22px;max-width:520px;box-shadow:6px 7px 0 var(--ink);transform:rotate(-1deg);line-height:1.4;min-height:120px}
+.card p{margin:0 0 10px}
+button{font:inherit;font-size:1.3rem;cursor:pointer;color:var(--ink);background:#e6c27a;border:3px solid var(--ink);border-radius:12px 8px 14px 8px;padding:10px 24px;box-shadow:3px 5px 0 var(--ink)}
+button:active{transform:translate(2px,3px);box-shadow:1px 2px 0 var(--ink)}
+button:focus-visible{outline:3px dashed #fff;outline-offset:3px}
+#envw{display:none;flex-direction:column;align-items:center;gap:10px}
+#envw.show{display:flex}
+#env{position:relative;width:min(78vw,320px);height:200px;cursor:pointer;animation:bob 1.4s ease-in-out infinite alternate}
+#env .back{position:absolute;inset:0;background:#e6c27a;border:4px solid var(--ink);border-radius:6px;box-shadow:6px 7px 0 var(--ink)}
+#env .paper{position:absolute;left:8%;right:8%;top:10%;bottom:8%;background:var(--paper);border:3px solid var(--ink);transition:transform .7s}
+#env .flap{position:absolute;left:0;right:0;top:0;height:58%;background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s;z-index:3}
+#env .flap::after{content:"";position:absolute;inset:0;background:#d9a95a;clip-path:polygon(3% 0,97% 0,50% 90%)}
+#env .seal{position:absolute;left:50%;top:34%;transform:translateX(-50%);font-size:2.2rem;z-index:4;transition:opacity .3s}
+#env.open .flap{transform:rotateX(180deg);z-index:1}
+#env.open .paper{transform:translateY(-45%)}
+#env.open .seal{opacity:0}
+.rise{animation:rise .6s ease-out both}
+@keyframes rise{from{transform:translateY(40px) scale(.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){#env,.rise{animation:none}}
+@media (prefers-reduced-motion:reduce){#ace{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main>
+  <img id="ace" alt="Ace">
+  <div class="card" id="card" aria-live="polite"></div>
+  <div id="envw"><div id="env" role="button" tabindex="0" aria-label="Abrir la carta"><div class="back"></div><div class="paper"></div><div class="flap"></div><span class="seal">💘</span></div><span>Toca el sobre 💌</span></div>
+  <button id="next">Siguiente 🔥</button>
+</main>
+<script>
+/* ✏️ Cambia aquí los textos con tus propias palabras */
+const TXT=[
+ "Hola, Manu 🔥 Soy Ace, y vengo de parte de alguien que te quiere mucho.",
+ "Me pidió que te dijera que, si llegó a molestarte, de verdad lo siente.",
+ "No quiere presionarte: sabe que estás estresado y que necesitas tu tiempo, y lo respeta.",
+ "Solo quería que supieras que te valora muchísimo."
+];
+const CARTA="Manu, perdón si te hice sentir mal o si supuse cosas que no eran. Quiero hacer las cosas bien contigo. Me gustas demasiado y en serio quiero que seas tú en muchas cosas de mi vida. Tómate todo el tiempo que necesites, no tienes que responder esto ahora. Cuando estés listo o con ganas de hablar, aquí estaré 💘";
+
+const S=b=>`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="120" viewBox="0 0 100 120"><filter id="w"><feTurbulence baseFrequency=".05" numOctaves="2" seed="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3"/></filter><g filter="url(#w)" stroke="#4a3b2a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${b}</g></svg>`;
+const ACE=S(`<path d="M30 62h40l4 34H26z" fill="#f3c9a0"/><path d="M30 62l-12 28 8 4 10-22M70 62l12 28-8 4-10-22" fill="#f3c9a0"/><path d="M27 96h46v16H27z" fill="#3b3b4f"/><path d="M27 96h46" stroke="#c0463f" stroke-width="5"/><path d="M38 62q12 14 24 0" fill="none" stroke="#c0463f" stroke-width="4" stroke-dasharray="1 5"/><circle cx="50" cy="44" r="17" fill="#f3c9a0"/><path d="M33 42q17-16 34 0l-2-12H35z" fill="#2b2233"/><circle cx="44" cy="46" r="2" fill="#4a3b2a"/><circle cx="56" cy="46" r="2" fill="#4a3b2a"/><path d="M43 52q7 5 14 0" fill="none"/><path d="M26 28q24-8 48 0q-24 10-48 0z" fill="#f08a24"/><path d="M32 27q-1-20 18-20t18 20q-18 5-36 0z" fill="#f08a24"/>`);
+const $=id=>document.getElementById(id);
+$('ace').src='data:image/svg+xml;utf8,'+encodeURIComponent(ACE);
+let i=0;
+function paint(){
+  const n=TXT.length;
+  $('card').style.display=i<n?'block':'none';
+  $('next').style.display=i<n?'inline-block':'none';
+  $('envw').classList.toggle('show',i===n);
+  if(i<n){$('card').innerHTML='<p>'+TXT[i]+'</p>';$('next').textContent=i===n-1?'Abrir la carta 💘':'Siguiente 🔥'}
+}
+$('next').onclick=()=>{i++;paint();const a=$('ace');a.style.transform='scale(1.1)';setTimeout(()=>a.style.transform='',250)};
+function openEnv(){
+  const e=$('env');if(e.classList.contains('open'))return;e.classList.add('open');
+  setTimeout(()=>{$('envw').classList.remove('show');const c=$('card');c.innerHTML='<p>'+CARTA+'</p>';c.style.display='block';c.classList.add('rise')},1000);
+}
+$('env').onclick=openEnv;
+$('env').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')openEnv()};
+paint();
+/* brasas suaves */
+const cv=$('fx'),f=cv.getContext('2d');let ps=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener('resize',size);
+(function t(){f.clearRect(0,0,cv.width,cv.height);
+ if(ps.length<60)ps.push({x:Math.random()*cv.width,y:cv.height+10,v:.6+Math.random()*1.4,r:2+Math.random()*3,l:1});
+ ps=ps.filter(p=>{p.y-=p.v;p.x+=Math.sin(p.y/30);p.l-=.004;if(p.l<=0)return false;f.fillStyle='rgba(255,170,60,'+p.l*.7+')';f.beginPath();f.arc(p.x,p.y,p.r,0,7);f.fill();return true});
+ requestAnimationFrame(t)})();
+</script>
+</body>
+</html>
